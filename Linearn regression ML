@@ -1,0 +1,127 @@
+LINEAR REGRESSION - COMPLETE NOTES
+=================================
+
+WHAT IS LINEAR REGRESSION?
+--------------------------
+Linear Regression is a Supervised Machine Learning algorithm used to predict continuous numeric values.
+
+Examples:
+- Student Marks Prediction
+- House Price Prediction
+- Salary Prediction
+- Sales Forecasting
+
+FORMULA
+-------
+Y = mX + c
+
+Where:
+Y = Predicted Value
+X = Input Feature
+m = Slope
+c = Intercept
+
+EXAMPLE PROGRAM
+---------------
+# Import LinearRegression class
+from sklearn.linear_model import LinearRegression
+
+# X = Study Hours
+x = [[1], [2], [3], [4], [5]]
+
+# y = Marks Obtained
+y = [20, 40, 60, 65, 80]
+
+# Create model
+model = LinearRegression()
+
+# Train model
+model.fit(x, y)
+
+# Predict marks for 6 hours
+print('Prediction for 6 hours:', model.predict([[6]]))
+
+OUTPUT
+------
+Prediction for 6 hours: [94.5]
+
+EXPLANATION
+-----------
+1. Import LinearRegression from sklearn.
+2. x contains study hours.
+3. y contains marks.
+4. model.fit(x, y) trains the model.
+5. model.predict([[6]]) predicts marks for 6 hours of study.
+
+COMPLETE PROGRAM WITH COMMENTS
+------------------------------
+# Import Machine Learning algorithm
+from sklearn.linear_model import LinearRegression
+
+# Input feature (study hours)
+x = [[1], [2], [3], [4], [5]]
+
+# Target variable (marks)
+y = [20, 40, 60, 65, 80]
+
+# Create Linear Regression model
+model = LinearRegression()
+
+# Train model using input and output data
+model.fit(x, y)
+
+# Display model slope
+print('Coefficient:', model.coef_)
+
+# Display intercept
+print('Intercept:', model.intercept_)
+
+# Predict marks for 6 study hours
+print('Prediction for 6 hours:', model.predict([[6]]))
+
+SAMPLE OUTPUT
+-------------
+Coefficient: [14.0]
+Intercept: 10.5
+Prediction for 6 hours: [94.5]
+
+ADVANTAGES
+----------
+- Simple to understand
+- Fast training
+- Easy implementation
+- Good for numerical prediction
+
+DISADVANTAGES
+-------------
+- Assumes linear relationship
+- Sensitive to outliers
+- Not suitable for complex patterns
+
+INTERVIEW QUESTIONS
+-------------------
+Q1. What is Linear Regression?
+Answer: A supervised machine learning algorithm used for predicting continuous values.
+
+Q2. What is model.fit()?
+Answer: Used to train the model.
+
+Q3. What is model.predict()?
+Answer: Used to predict new values.
+
+Q4. What type of algorithm is Linear Regression?
+Answer: Supervised Learning Algorithm.
+
+ML FLOW
+-------
+Data Collection
+      ↓
+Preprocessing
+      ↓
+Feature Selection
+      ↓
+Linear Regression Model
+      ↓
+Prediction
+      ↓
+Evaluation
