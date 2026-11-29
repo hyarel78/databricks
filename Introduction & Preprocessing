@@ -1,0 +1,767 @@
+Introduction
+
+Introduction is the first step in any data analysis, machine learning, or PySpark project. It involves understanding:
+
+What problem you are trying to solve
+Where the data comes from
+What type of data is available
+Expected output or business goal
+
+Example: Suppose a company wants to predict customer churn.
+
+Input Data: Customer details, usage history, subscription information
+Goal: Predict whether a customer will leave the service
+Tools: PySpark, SQL, Python, Databricks
+What is Preprocessing?
+
+Data Preprocessing is the process of cleaning and preparing raw data before analysis or machine learning.
+
+Raw data often contains:
+
+Missing values
+Duplicate records
+Incorrect data types
+Outliers
+Unnecessary columns
+Inconsistent formats
+
+Preprocessing improves data quality and model accuracy.
+
+Common Data Preprocessing Steps
+1. Data Collection
+
+Load data from sources such as:
+
+CSV files
+Excel files
+Databases (PostgreSQL, MySQL)
+Data Lake
+Hive Tables
+Python
+
+
+df = spark.read.csv("employee.csv", header=True)
+
+
+
+2. Data Inspection
+
+Check schema and records.
+
+
+df.printSchema()
+df.show()
+
+
+
+3. Handle Missing Values
+
+Find NULL values:
+
+Python
+df.select().show()
+
+Remove NULL records:
+
+Python
+df = df.na.drop()
+
+Fill NULL values:
+
+Python
+df = df.na.fill("Unknown")
+4. Remove Duplicates
+Python
+df = df.dropDuplicates()
+5. Convert Data Types
+
+Example:
+
+Python
+from pyspark.sql.functions import col
+ 
+df = df.withColumn("salary", col("salary").cast("integer"))
+6. Handle Outliers
+
+Example Salary Values:
+
+20000
+25000
+30000
+5000000   <-- Outlier
+
+
+Remove or cap abnormal values before analysis.
+
+
+==========
+
+
+7. Feature Engineering
+
+Create new columns from existing columns.
+
+Python
+from pyspark.sql.functions import year
+ 
+df = df.withColumn("joining_year", year("joining_date"))
+8. Data Transformation
+
+Scale or normalize data.
+
+Examples:
+
+StandardScaler
+MinMaxScaler
+
+Used mainly in Machine Learning.
+
+9. Encoding Categorical Data
+
+Convert text to numbers.
+
+Plain Text
+Male -> 0
+Female -> 1
+
+Using:
+
+Python
+from pyspark.ml.feature import StringIndexer
+10. Split Data
+
+For Machine Learning:
+
+Python
+train_df, test_df = df.randomSplit([0.8, 0.2])
+Preprocessing Flow
+Plain Text
+Raw Data
+↓
+Data Inspection
+↓
+Missing Value Handling
+↓
+Remove Duplicates
+↓
+Data Type Conversion
+↓
+Outlier Handling
+↓
+Feature Engineering
+↓
+Encoding & Scaling
+↓
+Train/Test Split
+↓
+Ready for Analysis or Machine Learning
+Real-World PySpark Example
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("Preprocessing Example") \
+    .getOrCreate()
+
+df = spark.read.csv("employee.csv", header=True)
+
+# Remove duplicates
+df = df.dropDuplicates()
+
+# Fill null values
+df = df.na.fill("Unknown")
+
+# Check data
+df.show()
+
+# Print schema
+df.printSchema()
+
+
+=======
+
+
+Summary
+Introduction = Understand the business problem and data.
+Preprocessing = Clean and prepare the data.
+Preprocessing steps:
+Load Data
+Inspect Data
+Handle Missing Values
+Remove Duplicates
+Convert Data Types
+Handle Outliers
+Feature Engineering
+Encode & Scale Data
+Split Data
+
+In PySpark, preprocessing is crucial because big data from sources like logs, CSVs, databases, IoT devices, and applications is usually messy and cannot be analyzed directly.
+
+
+
+
+
+=================
+
+
+Introduction & Data Preprocessing Using Pandas and NumPy
+Introduction
+
+Pandas and NumPy are the most popular Python libraries for data analysis and preprocessing.
+
+NumPy
+
+NumPy (Numerical Python) is used for:
+
+Fast numerical computations
+Multi-dimensional arrays
+Mathematical operations
+Statistical calculations
+
+
+===========
+
+
+import numpy as np
+
+arr = np.array([10, 20, 30, 40, 50])
+print(arr)
+
+
+========
+
+
+Pandas
+
+Pandas is built on top of NumPy and is used for:
+
+Reading data
+Cleaning data
+Data analysis
+Data transformation
+=========
+
+
+
+import pandas as pd
+
+df = pd.read_csv("employee.csv")
+print(df.head())
+
+
+======
+
+What is Data Preprocessing?
+
+Data preprocessing is the process of converting raw data into a clean and usable format.
+
+Raw data may contain:
+
+Missing values
+Duplicate records
+Incorrect data types
+Outliers
+Inconsistent formats
+
+Preprocessing ensures better analysis and machine learning performance.
+
+============
+
+
+import pandas as pd
+import numpy as np
+
+data = {
+    'Emp_ID':[1,2,3,4,4],
+    'Name':['Ram','Shyam',np.nan,'Mohan','Mohan'],
+    'Age':[25,30,np.nan,45,45],
+    'Salary':[50000,60000,70000,np.nan,np.nan]
+}
+
+df = pd.DataFrame(data)
+
+print(df)
+
+
+=================
+
+
+Output:
+
+Emp_ID	Name	Age	Salary
+1	Ram	25	50000
+2	Shyam	30	60000
+3	NaN	NaN	70000
+4	Mohan	45	NaN
+4	Mohan	45	NaN
+
+
+=======================
+
+
+
+1. Data Inspection
+
+View dataset information.
+
+print(df.head())
+print(df.info())
+print(df.describe())
+
+
+
+Purpose
+Check rows and columns
+Understand data types
+Find missing values
+
+================
+
+
+2. Handling Missing Values
+Check Missing Values
+
+
+print(df.isnull().sum())
+
+Remove Missing Values
+
+df = df.dropna()
+
+
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
+df['Name'] = df['Name'].fillna('Unknown')
+
+============
+
+
+3. Remove Duplicate Records
+Check Duplicates
+Python
+print(df.duplicated())
+Remove Duplicates
+Python
+df = df.drop_duplicates()
+
+Before:
+
+Plain Text
+5 rows
+
+After:
+
+Plain Text
+4 rows
+
+
+
+===============
+
+
+
+4. Data Type Conversion
+
+Check types:
+
+Python
+print(df.dtypes)
+
+Convert Age to Integer:
+
+Python
+df['Age'] = df['Age'].astype(int)
+
+Convert Salary to Float:
+
+Python
+df['Salary'] = df['Salary'].astype(float)
+5. Renaming Columns
+Python
+df.rename(columns={'Emp_ID':'Employee_ID'},
+inplace=True)
+
+Result:
+
+Plain Text
+Employee_ID
+
+
+===============
+
+6. Handling Outliers
+Detect Outliers
+
+Q1 = df['Salary'].quantile(0.25)
+Q3 = df['Salary'].quantile(0.75)
+
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+outliers = df[(df['Salary'] < lower) |
+              (df['Salary'] > upper)]
+
+print(outliers)
+
+
+
+======================
+
+
+Remove Outliers
+Python
+df = df[(df['Salary'] >= lower) &
+(df['Salary'] <= upper)]
+
+
+============
+
+7. Feature Engineering
+
+Create new columns.
+df['Bonus'] = df['Salary'] * 0.10
+Python
+
+Salary	Bonus
+50000	5000
+60000	6000
+70000	7000
+
+===========
+
+8. Sorting Data
+
+df.sort_values(by='Salary',
+               ascending=False,
+               inplace=True)
+
+
+============
+
+
+9. Filtering Data
+
+Employees with salary greater than 55000:
+
+high_salary = df[df['Salary'] > 55000]
+
+print(high_salary)
+
+
+
+==================
+
+10. NumPy Operations
+Create NumPy Array
+Python
+salary = np.array([50000,60000,70000])
+Mean
+Python
+print(np.mean(salary))
+ 
+Maximum
+Python
+print(np.max(salary))
+Standard Deviation
+Python
+print(np.std(salary))
+Sum
+Python
+print(np.sum(salary))
+
+
+================
+
+
+Complete Preprocessing Example
+
+import pandas as pd
+import numpy as np
+
+# Read Data
+df = pd.read_csv("employee.csv")
+
+# Data Inspection
+print(df.info())
+
+# Handle Missing Values
+df['Age'] = df['Age'].fillna(df['Age'].mean())
+df['Salary'] = df['Salary'].fillna(df['Salary'].mean())
+
+# Remove Duplicates
+df = df.drop_duplicates()
+
+# Data Type Conversion
+df['Age'] = df['Age'].astype(int)
+
+# Feature Engineering
+df['Bonus'] = df['Salary'] * 0.1
+
+# Display Clean Data
+print(df.head())
+
+
+===================
+
+
+Data Preprocessing Flow
+
+
+Raw Data
+    ↓
+Load Data (Pandas)
+    ↓
+Data Inspection
+    ↓
+Handle Missing Values
+    ↓
+Remove Duplicates
+    ↓
+Convert Data Types
+    ↓
+Handle Outliers
+    ↓
+Feature Engineering
+    ↓
+Filtering & Sorting
+    ↓
+Statistical Analysis (NumPy)
+    ↓
+Ready for Analysis / Machine Learning
+
+
+==================
+
+
+Interview Questions
+What is Pandas?
+What is NumPy?
+Why is preprocessing required?
+Difference between dropna() and fillna()?
+How do you remove duplicates in Pandas?
+What is an outlier?
+What is IQR?
+Difference between NumPy Array and Pandas DataFrame?
+How do you convert a column data type?
+What is feature engineering?
+
+
+=====================
+
+
+or Introduction & Preprocessing using Pandas and NumPy, the commonly used tool/library names are:
+
+Introduction Tools
+NumPy (Numerical Python) → Numerical computing and arrays
+Pandas → Data manipulation and analysis
+Python
+import numpy as np
+import pandas as pd
+
+
+Preprocessing Tool Names
+
+
+Preprocessing Task	Pandas/NumPy Tool
+Load Data	pd.read_csv(), pd.read_excel()
+View Data	head(), tail(), info(), describe()
+Missing Values	isnull(), fillna(), dropna()
+Duplicate Records	duplicated(), drop_duplicates()
+Data Type Conversion	astype()
+Rename Columns	rename()
+Sorting	sort_values()
+Filtering	Boolean Indexing
+Feature Engineering	apply(), assign()
+Statistical Operations	np.mean(), np.median(), np.std()
+Outlier Detection	quantile() (IQR Method)
+Data Combination	merge(), concat()
+Encoding	get_dummies()
+Scaling/Normalization	MinMaxScaler, StandardScaler (Scikit-Learn)
+
+
+==============
+
+
+Complete Preprocessing Tool Stack
+
+
+NumPy
+├── array()
+├── mean()
+├── median()
+├── std()
+├── max()
+└── min()
+
+Pandas
+├── read_csv()
+├── head()
+├── info()
+├── describe()
+├── isnull()
+├── fillna()
+├── dropna()
+├── drop_duplicates()
+├── astype()
+├── sort_values()
+├── merge()
+├── concat()
+└── get_dummies()
+
+
+============
+
+
+Purpose	Pandas/NumPy	Spark/PySpark
+Numerical Operations	NumPy	Spark SQL Functions
+Data Manipulation	Pandas	PySpark DataFrame
+Small Data	✅ Best	❌ Overkill
+Big Data (GBs/TBs/PBs)	❌ Memory Limit	✅ Distributed Processing
+Single Machine	✅	✅
+Multiple Machines	❌	✅
+Faster for Large Data	❌	✅
+
+
+
+
+===============
+
+Tool Names for Spark & PySpark Preprocessing
+1. Data Loading
+Python
+spark.read.csv()
+spark.read.json()
+spark.read.parquet()
+2. Data Inspection
+Python
+df.show()
+df.printSchema()
+df.describe()
+df.count()
+3. Missing Value Handling
+Python
+df.na.drop()
+df.na.fill()
+4. Remove Duplicates
+Python
+df.dropDuplicates()
+5. Data Type Conversion
+Python
+from pyspark.sql.functions import col
+ 
+df.withColumn(
+"salary",
+col("salary").cast("int")
+)
+6. Rename Columns
+Python
+df.withColumnRenamed(
+"emp_id",
+"employee_id"
+)
+7. Filtering
+Python
+df.filter(df.salary > 50000)
+8. Sorting
+Python
+df.orderBy("salary")
+9. Feature Engineering
+Python
+from pyspark.sql.functions import year
+ 
+df.withColumn(
+"joining_year",
+year("joining_date")
+)
+10. Aggregations
+Python
+df.groupBy("dept").sum("salary")
+11. Joining Data
+Python
+df1.join(df2, "id", "inner")
+12. Machine Learning Preprocessing
+
+Tools from:
+
+Python
+pyspark.ml.feature
+
+Common classes:
+
+Python
+StringIndexer
+OneHotEncoder
+VectorAssembler
+StandardScaler
+MinMaxScaler
+Interview Answer
+
+Q: What tools are used for Introduction & Preprocessing in Big Data?
+
+Answer:
+
+Apache Spark → Big Data processing engine.
+PySpark → Python API of Spark.
+Spark SQL → SQL queries on Big Data.
+PySpark DataFrame → Data manipulation and preprocessing.
+pyspark.sql.functions → Transformations and feature creation.
+pyspark.ml.feature → Machine Learning preprocessing (Encoding, Scaling, Feature Engineering).
+Complete Big Data Preprocessing Stack
+Plain Text
+Apache Spark
+│
+├── Spark SQL
+├── PySpark DataFrame
+├── pyspark.sql.functions
+│ ├── col()
+│ ├── when()
+│ ├── lit()
+│ ├── concat()
+│ └── year()
+│
+└── pyspark.ml.feature
+├── StringIndexer
+├── OneHotEncoder
+├── VectorAssembler
+├── StandardScaler
+└── MinMaxScaler
+Simple Rule
+NumPy + Pandas → Small to medium datasets (MBs to a few GBs).
+Spark + PySpark → Large datasets (10+ GB, 100+ GB, TBs, PBs).
+Databricks → Cloud platform to run Spark/PySpark easily.
+Compare Pandas and PySpark codeShow a complete PySpark workflowExplain Spark architecture briefly
+FilesFiles
+
+
+
+
+Message Copilot
+Add content
+Upload images and files
+Attach cloud files
+Generate an image
+Draft page or code
+More
+Chat with agents and skills
+AI-gen
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
