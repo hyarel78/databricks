@@ -1,0 +1,115 @@
+The error in your screenshot is:
+
+Plain Text
+ModuleNotFoundError: No module named 'numpy'
+
+Your code currently has:
+
+Python
+import numpy as pd
+
+There are two issues:
+
+1. NumPy is not installed
+
+Install NumPy:
+
+Shell
+pip install numpy
+
+Or:
+
+Shell
+python3 -m pip install numpy
+
+Verify installation:
+
+Shell
+python3 -c "import numpy; print(numpy.__version__)"
+2. Wrong alias used
+
+For NumPy:
+
+Python
+import numpy as np
+
+For Pandas:
+
+Python
+import pandas as pd
+
+Correct examples:
+
+NumPy
+Python
+import numpy as np
+ 
+arr = np.array([10, 20, 30])
+ 
+print(arr)
+print(np.mean(arr))
+Pandas
+Python
+import pandas as pd
+ 
+df = pd.DataFrame({
+"Name": ["Ram", "Shyam"],
+"Age": [25, 30]
+})
+ 
+print(df)
+If you're using GitHub Codespaces
+
+Run:
+
+Shell
+pip3 install numpy pandas scikit-learn pyspark
+
+or
+
+Shell
+python3 -m pip install numpy pandas scikit-learn pyspark
+ 
+
+Check installed packages:
+
+Shell
+pip3 list | grep numpy
+pip3 list | grep pandas
+Test File
+
+Create mlmath.py
+
+Python
+import numpy as np
+ 
+a = np.array([10, 20, 30, 40, 50])
+ 
+print("Array:", a)
+print("Mean:", np.mean(a))
+print("Sum:", np.sum(a))
+
+Run:
+
+Shell
+python3 mlmath.py
+
+Expected output:
+
+Plain Text
+Array: [10 20 30 40 50]
+Mean: 30.0
+Sum: 150
+ 
+
+If pip install numpy fails, run:
+
+Shell
+python3 --version
+pip3 --version
+which python3
+which pip3
+
+and share the output. I can help fix the Python/Codespaces environment.
+
+FilesFiles
