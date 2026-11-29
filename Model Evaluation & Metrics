@@ -1,3 +1,19 @@
+Classification
+    ↓
+Accuracy
+Precision
+Recall
+F1-Score
+Confusion Matrix
+ROC-AUC
+
+Regression
+    ↓
+MAE
+MSE
+RMSE
+R²
+
 ===========
 
 Q1. What is Model Evaluation?
