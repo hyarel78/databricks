@@ -1,0 +1,46 @@
+Feature Engineering & Feature Selection
+
+These are two very important steps in Machine Learning after data preprocessing.
+
+Plain Text
+Raw Data
+↓
+Data Preprocessing
+↓
+Feature Engineering
+↓
+Feature Selection
+↓
+Model Training
+↓
+Model Evaluation
+1. What is Feature Engineering?
+
+Feature Engineering means creating new useful features (columns) from existing data to improve model performance.
+
+Example Dataset
+Name	DOB	Salary
+Ram	1998-05-10	50000
+Mohan	1995-08-15	70000
+Original Features
+Plain Text
+DOB
+Salary
+New Features Created
+Plain Text
+Age = Current Year - DOB
+Bonus = Salary * 0.10
+
+Result:
+
+Age	Salary	Bonus
+28	50000	5000
+31	70000	7000
+
+These newly created columns are called engineered features.
+
+
+=================
+
+
+
