@@ -1,0 +1,252 @@
+FASTAPI DEPLOYMENT GUIDE FOR ML PROJECT
+======================================
+
+PROJECT OVERVIEW
+----------------
+Engineering College Admission Prediction Model Deployment using FastAPI.
+
+FLOW
+----
+students.csv
+   ↓
+Data Preprocessing
+   ↓
+Feature Engineering
+   ↓
+Logistic Regression Model
+   ↓
+admission_model.pkl
+   ↓
+FastAPI
+   ↓
+Swagger UI
+   ↓
+Docker
+   ↓
+Render / Azure Deployment
+
+STEP 1: INSTALL REQUIRED PACKAGES
+---------------------------------
+
+pip3 install fastapi
+pip3 install uvicorn
+pip3 install pandas
+pip3 install numpy
+pip3 install scikit-learn
+
+Verify:
+
+python3 -c "import fastapi; print('FastAPI OK')"
+
+STEP 2: CREATE DATASET
+----------------------
+
+File: students.csv
+
+StudentID,Marks,Attendance,EntranceScore,InterviewScore,Selected
+1,85,90,88,80,1
+2,45,60,50,45,0
+3,75,85,70,75,1
+4,40,50,45,40,0
+5,95,95,92,90,1
+
+STEP 3: TRAIN THE MODEL
+-----------------------
+
+File: student_admission_model.py
+
+import pandas as pd
+import pickle
+from sklearn.linear_model import LogisticRegression
+
+# Load dataset
+df = pd.read_csv('students.csv')
+
+# Feature Engineering
+df['TotalScore'] = (
+    df['Marks'] +
+    df['EntranceScore'] +
+    df['InterviewScore']
+)
+
+# Features
+X = df[['Marks','Attendance','EntranceScore','InterviewScore','TotalScore']]
+
+# Target
+y = df['Selected']
+
+# Create model
+model = LogisticRegression()
+
+# Train model
+model.fit(X, y)
+
+# Save model
+pickle.dump(model, open('admission_model.pkl', 'wb'))
+
+print('Model Saved Successfully')
+
+Run:
+python3 student_admission_model.py
+
+Output:
+Model Saved Successfully
+
+Generated File:
+admission_model.pkl
+
+STEP 4: CREATE FASTAPI APPLICATION
+----------------------------------
+
+File: main.py
+
+from fastapi import FastAPI
+from pydantic import BaseModel
+import pickle
+
+app = FastAPI()
+
+model = pickle.load(open('admission_model.pkl', 'rb'))
+
+class Student(BaseModel):
+    marks: int
+    attendance: int
+    entrance: int
+    interview: int
+
+@app.get('/')
+def home():
+    return {'message': 'Admission Prediction API Running'}
+
+@app.post('/predict')
+def predict(student: Student):
+
+    total_score = (
+        student.marks +
+        student.entrance +
+        student.interview
+    )
+
+    result = model.predict([[ 
+        student.marks,
+        student.attendance,
+        student.entrance,
+        student.interview,
+        total_score
+    ]])
+
+    status = 'Selected' if result[0] == 1 else 'Rejected'
+
+    return {'result': status}
+
+STEP 5: RUN FASTAPI
+-------------------
+
+uvicorn main:app --reload
+
+Output:
+INFO: Uvicorn running on http://127.0.0.1:8000
+
+STEP 6: TEST HOME API
+---------------------
+
+Open:
+http://127.0.0.1:8000
+
+Response:
+{
+  "message": "Admission Prediction API Running"
+}
+
+STEP 7: SWAGGER UI
+------------------
+
+Open:
+http://127.0.0.1:8000/docs
+
+Benefits:
+- Automatic API Documentation
+- API Testing UI
+- Request/Response Samples
+
+STEP 8: TEST PREDICTION API
+---------------------------
+
+Request:
+{
+  "marks":85,
+  "attendance":90,
+  "entrance":88,
+  "interview":80
+}
+
+Response:
+{
+  "result":"Selected"
+}
+
+STEP 9: CREATE requirements.txt
+--------------------------------
+
+fastapi
+uvicorn
+numpy
+pandas
+scikit-learn
+
+STEP 10: CREATE DOCKERFILE
+--------------------------
+
+FROM python:3.12
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install -r requirements.txt
+
+CMD ["uvicorn","main:app","--host","0.0.0.0","--port","8000"]
+
+Build:
+
+docker build -t admission-fastapi .
+
+Run:
+
+docker run -p 8000:8000 admission-fastapi
+
+STEP 11: DEPLOY TO RENDER
+-------------------------
+
+Build Command:
+pip install -r requirements.txt
+
+Start Command:
+uvicorn main:app --host 0.0.0.0 --port 10000
+
+STEP 12: PROJECT STRUCTURE
+--------------------------
+
+AdmissionProject/
+│
+├── students.csv
+├── student_admission_model.py
+├── admission_model.pkl
+├── main.py
+├── requirements.txt
+├── Dockerfile
+└── README.md
+
+FLASK vs FASTAPI
+----------------
+Flask:
+- Simple
+- Manual API docs
+
+FastAPI:
+- Faster
+- Auto Swagger UI
+- Type Validation
+- Better for ML API deployment
+
+END OF GUIDE
