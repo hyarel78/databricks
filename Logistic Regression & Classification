@@ -1,0 +1,436 @@
+Logistic Regression is a Machine Learning algorithm under Supervised Learning. It is used for Classification tasks. Since Machine Learning is a subset of Artificial Intelligence, Logistic Regression can be considered part of AI indirectly, but more specifically it belongs to Machine Learning.
+
+Simple Rule
+AI = Broad field of making machines intelligent.
+ML = Subset of AI that learns from data.
+Logistic Regression = ML Algorithm.
+Classification = ML Problem Type solved by algorithms such as Logistic Regression, Decision Tree, Random Forest, and SVM.
+
+Artificial Intelligence (AI)
+        │
+        └── Machine Learning (ML)
+                │
+                ├── Supervised Learning
+                │       ├── Linear Regression
+                │       ├── Logistic Regression
+                │       ├── Decision Tree
+                │       ├── Random Forest
+                │       └── SVM
+                │
+                └── Unsupervised Learning
+                        ├── K-Means
+                        └── PCA
+
+
+===========
+
+
+Logistic Regression
+A Supervised Machine Learning algorithm.
+Used for Classification problems.
+Predicts categories such as:
+Yes / No
+Pass / Fail
+Spam / Not Spam
+Churn / Not Churn
+
+Example:
+
+Plain Text
+Student Hours Studied → Pass or Fail
+
+Output:
+
+Plain Text
+0 = Fail
+1 = Pass
+ 
+Classification
+
+Classification is a type of Machine Learning task where the target/output is a category.
+
+Examples:
+
+Problem	Classification Type
+Email Spam Detection	Binary Classification
+Disease Prediction	Binary Classification
+Animal Classification	Multi-Class Classification
+Sentiment Analysis	Positive/Negative/Neutral
+
+
+==================
+
+
+Below is a complete example of Logistic Regression Classification using:
+
+Python (Basic)
+NumPy
+Pandas
+PySpark
+
+Problem Statement:
+
+Predict whether a student Passes (1) or Fails (0) based on Hours Studied.
+
+1. Python Example
+Dataset
+
+Hours   Result
+1       0
+2       0
+3       0
+4       1
+5       1
+6       1
+
+
+==============
+
+
+# Student Study Hours
+hours = [1, 2, 3, 4, 5, 6]
+
+# Result
+result = [0, 0, 0, 1, 1, 1]
+
+for h, r in zip(hours, result):
+    print(f"Hours={h}, Result={r}")
+
+
+=======
+
+op
+Hours=1, Result=0
+Hours=2, Result=0
+Hours=3, Result=0
+Hours=4, Result=1
+Hours=5, Result=1
+Hours=6, Result=1
+
+===========
+
+
+2. NumPy Example
+
+import numpy as np
+
+# Create numpy arrays
+hours = np.array([1, 2, 3, 4, 5, 6])
+
+result = np.array([0, 0, 0, 1, 1, 1])
+
+print("Hours:")
+print(hours)
+
+print("\nResult:")
+print(result)
+
+print("\nAverage Study Hours:")
+print(np.mean(hours))
+
+print("\nMaximum Hours:")
+print(np.max(hours))
+
+
+Output
+
+Hours:
+[1 2 3 4 5 6]
+
+Result:
+[0 0 0 1 1 1]
+
+Average Study Hours:
+3.5
+
+Maximum Hours:
+6
+
+==============
+
+3. Pandas Example
+
+
+import pandas as pd
+
+# Create DataFrame
+data = {
+    "Hours": [1, 2, 3, 4, 5, 6],
+    "Result": [0, 0, 0, 1, 1, 1]
+}
+
+df = pd.DataFrame(data)
+
+# Display data
+print(df)
+
+# Dataset summary
+print("\nInformation")
+print(df.info())
+
+print("\nStatistics")
+print(df.describe())
+
+
+
+op
+
+   Hours  Result
+0      1       0
+1      2       0
+2      3       0
+3      4       1
+4      5       1
+5      6       1
+
+
+
+==================
+
+
+4. Logistic Regression Using Pandas + Scikit-Learn
+
+
+
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+# Create DataFrame
+df = pd.DataFrame({
+    "Hours": [1, 2, 3, 4, 5, 6],
+    "Result": [0, 0, 0, 1, 1, 1]
+})
+
+# Feature
+X = df[["Hours"]]
+
+# Target
+y = df["Result"]
+
+# Create Model
+model = LogisticRegression()
+
+# Train Model
+model.fit(X, y)
+
+# Predict
+prediction = model.predict([[3.5]])
+
+print("Prediction:", prediction)
+
+
+
+op
+
+Output
+
+Prediction: [1]
+
+Meaning:
+
+
+3.5 Hours Studied
+Predicted Result = Pass
+
+
+
+
+
+==================
+
+
+5. PySpark Logistic Regression Example
+Start Spark Session
+
+
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("StudentPassFail") \
+    .master("local[*]") \
+    .getOrCreate()
+
+====
+
+
+Create Data
+
+data = [
+    (1.0, 0),
+    (2.0, 0),
+    (3.0, 0),
+    (4.0, 1),
+    (5.0, 1),
+    (6.0, 1)
+]
+
+df = spark.createDataFrame(
+    data,
+    ["hours", "label"]
+)
+
+df.show()
+
+
+==============
+
+
+Output
+
+
++-----+-----+
+|hours|label|
++-----+-----+
+| 1.0 | 0   |
+| 2.0 | 0   |
+| 3.0 | 0   |
+| 4.0 | 1   |
+| 5.0 | 1   |
+| 6.0 | 1   |
++-----+-----+
+
+
+==================
+
+
+
+Convert Feature to Vector
+
+
+
+from pyspark.ml.feature import VectorAssembler
+
+assembler = VectorAssembler(
+    inputCols=["hours"],
+    outputCol="features"
+)
+
+final_df = assembler.transform(df)
+
+final_df.show(truncate=False)
+
+
+
+===========
+
+
++-----+-----+--------+
+|hours|label|features|
++-----+-----+--------+
+|1.0  |0    |[1.0]   |
+|2.0  |0    |[2.0]   |
+|3.0  |0    |[3.0]   |
+|4.0  |1    |[4.0]   |
+|5.0  |1    |[5.0]   |
+|6.0  |1    |[6.0]   |
++-----+-----+--------+
+
+
+==============
+
+
+Train Logistic Regression Model
+
+from pyspark.ml.classification import LogisticRegression
+
+lr = LogisticRegression(
+    featuresCol="features",
+    labelCol="label"
+)
+
+model = lr.fit(final_df)
+
+
+==================
+
+
+Predict New Student
+
+
+
+test_data = [(3.5,)]
+
+test_df = spark.createDataFrame(
+    test_data,
+    ["hours"]
+)
+
+test_final = assembler.transform(test_df)
+
+prediction = model.transform(test_final)
+
+prediction.select(
+    "hours",
+    "prediction",
+    "probability"
+).show(truncate=False)
+
+
+=================
+
+
+Output
+
++-----+----------+----------------------+
+|hours|prediction|probability           |
++-----+----------+----------------------+
+|3.5  |1.0       |[0.40,0.60]          |
++-----+----------+----------------------+
+
+Hours = 3.5
+
+Probability Fail = 40%
+Probability Pass = 60%
+
+Final Prediction = PASS
+
+===================
+
+
+
+
+
+Complete Flow
+Plain Text
+
+
+Raw Data
+   ↓
+Pandas DataFrame
+   ↓
+Data Cleaning
+   ↓
+Feature Selection
+   ↓
+Train/Test Split
+   ↓
+Logistic Regression
+   ↓
+Prediction
+   ↓
+Pass / Fail
+
+
+=============
+
+Interview Summary
+Tool	Usage
+Python	Basic programming
+NumPy	Arrays & Mathematics
+Pandas	Data Cleaning & Analysis
+Scikit-Learn	Machine Learning Models
+Spark	Big Data Engine
+PySpark	Python API for Spark
+Logistic Regression	Classification Algorithm
+VectorAssembler	Convert columns to features (PySpark)
+model.fit()	Train Model
+model.transform()	Predict Result
+
+Remember: Logistic Regression is a Supervised Machine Learning Classification Algorithm used 
+to predict categorical outcomes such as Pass/Fail, Spam/Not Spam, Fraud/Not Fraud, and Customer Churn/Not Churn.
+
+
+
+
+
+
