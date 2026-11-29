@@ -1,0 +1,323 @@
+MACHINE LEARNING, PANDAS, NUMPY, PYSPARK NOTES
+=================================================
+
+1. INTRODUCTION & PREPROCESSING
+------------------------------
+Introduction:
+Data preprocessing is the process of cleaning and preparing raw data before analysis and machine learning.
+
+Python Example:
+
+# Import libraries
+import pandas as pd
+import numpy as np
+
+# Create sample data
+data = {
+    'Name':['Ram','Shyam',None],
+    'Age':[25,30,np.nan],
+    'Salary':[50000,60000,70000]
+}
+
+# Create DataFrame
+df = pd.DataFrame(data)
+
+# Display data
+print(df)
+
+Output:
+Name   Age  Salary
+Ram    25   50000
+Shyam  30   60000
+None   NaN  70000
+
+Explanation:
+- pandas is used for data manipulation.
+- numpy is used for numerical operations.
+- DataFrame stores tabular data.
+
+=================================================
+2. NUMPY BASICS
+-------------------------------------------------
+
+# Import NumPy
+import numpy as np
+
+# Create array
+x = np.array([1,2,3,4,5])
+
+# Mean
+print(np.mean(x))
+
+# Variance
+print(np.var(x))
+
+Output:
+3.0
+2.0
+
+Explanation:
+Mean = Average value.
+Variance = Spread of data from mean.
+
+Matrix Multiplication:
+
+import numpy as np
+
+A = np.array([[1,2],[3,4]])
+B = np.array([[5,6],[7,8]])
+
+print(A @ B)
+
+Output:
+[[19 22]
+ [43 50]]
+
+Explanation:
+@ operator performs matrix multiplication.
+
+=================================================
+3. PANDAS BASICS
+-------------------------------------------------
+
+import pandas as pd
+
+# Create DataFrame
+DF = pd.DataFrame({
+    'Name':['A','B','C'],
+    'Marks':[80,90,100]
+})
+
+print(DF)
+print('Average Marks:',DF['Marks'].mean())
+
+Output:
+Name Marks
+A    80
+B    90
+C   100
+
+Average Marks: 90.0
+
+Explanation:
+mean() calculates average.
+
+=================================================
+4. HANDLING MISSING VALUES
+-------------------------------------------------
+
+import pandas as pd
+import numpy as np
+
+DF = pd.DataFrame({
+    'Age':[20,np.nan,30],
+    'Marks':[80,90,85]
+})
+
+print('Before')
+print(DF)
+
+DF['Age'] = DF['Age'].fillna(DF['Age'].mean())
+
+print('After')
+print(DF)
+
+Output:
+Before
+20
+NaN
+30
+
+After
+20
+25
+30
+
+Explanation:
+Missing value replaced with mean age.
+
+=================================================
+5. EDA USING SEABORN
+-------------------------------------------------
+
+import pandas as pd
+import seaborn as sns
+
+# Load sample dataset
+DF = sns.load_dataset('tips')
+
+print(DF.head(3))
+print(DF.describe())
+print(DF['day'].value_counts())
+
+Columns:
+- total_bill
+- tip
+- sex
+- smoker
+- day
+- time
+- size
+
+Explanation:
+The tips dataset is a sample dataset provided by Seaborn.
+
+=================================================
+6. LOGISTIC REGRESSION
+-------------------------------------------------
+
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+
+DF = pd.DataFrame({
+    'Hours':[1,2,3,4,5,6],
+    'Result':[0,0,0,1,1,1]
+})
+
+X = DF[['Hours']]
+y = DF['Result']
+
+model = LogisticRegression()
+model.fit(X,y)
+
+print(model.predict([[3.5]]))
+
+Output:
+[1]
+
+Explanation:
+1 = Pass
+0 = Fail
+
+=================================================
+7. DECISION TREE
+-------------------------------------------------
+
+from sklearn.tree import DecisionTreeClassifier
+
+model = DecisionTreeClassifier()
+
+Explanation:
+Decision Tree creates rule-based decisions.
+
+=================================================
+8. RANDOM FOREST
+-------------------------------------------------
+
+from sklearn.ensemble import RandomForestClassifier
+
+model = RandomForestClassifier(n_estimators=100)
+
+Explanation:
+Random Forest uses multiple decision trees.
+
+Advantages:
+- Higher Accuracy
+- Less Overfitting
+- Better Performance
+
+=================================================
+9. MODEL EVALUATION METRICS
+-------------------------------------------------
+
+from sklearn.metrics import accuracy_score
+
+actual = [1,1,1,0,0,0]
+predicted = [1,1,0,1,0,0]
+
+print(accuracy_score(actual,predicted))
+
+Output:
+0.6667
+
+Metrics:
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+- Confusion Matrix
+- ROC AUC
+
+=================================================
+10. FEATURE ENGINEERING
+-------------------------------------------------
+
+import pandas as pd
+
+DF = pd.DataFrame({
+    'Salary':[50000,70000]
+})
+
+DF['Bonus'] = DF['Salary'] * 0.10
+
+print(DF)
+
+Output:
+Salary Bonus
+50000  5000
+70000  7000
+
+Explanation:
+New feature Bonus is created.
+
+=================================================
+11. FEATURE SELECTION
+-------------------------------------------------
+
+X = DF[['Salary']]
+
+Explanation:
+Select only relevant columns for model training.
+
+=================================================
+12. EXCEL FILE READING
+-------------------------------------------------
+
+import pandas as pd
+
+DF = pd.read_excel('employees.xlsx', engine='openpyxl')
+
+print(DF.head())
+
+Requirements:
+
+pip install pandas
+pip install openpyxl
+
+Common Errors:
+
+1. FileNotFoundError
+Reason:
+Excel file not found.
+
+2. Missing openpyxl
+Reason:
+Package not installed.
+
+Solution:
+
+pip install openpyxl
+
+=================================================
+ML FLOW
+-------------------------------------------------
+
+Raw Data
+   ↓
+Preprocessing
+   ↓
+EDA
+   ↓
+Feature Engineering
+   ↓
+Feature Selection
+   ↓
+Train Test Split
+   ↓
+Model Training
+   ↓
+Model Evaluation
+   ↓
+Prediction
+
+END OF NOTES
