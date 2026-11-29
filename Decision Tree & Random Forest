@@ -1,0 +1,416 @@
+]==================
+
+1. What is Decision Tree?
+
+A supervised ML algorithm that makes decisions using tree-like rules for classification and regression.
+
+2. What is Random Forest?
+
+An ensemble algorithm that combines multiple decision trees and uses majority voting.
+
+3. Why Random Forest is better?
+
+Because it reduces overfitting and improves accuracy.
+
+4. Can Decision Tree perform Regression?
+
+Yes. (DecisionTreeRegressor)
+
+5. Can Random Forest perform Regression?
+
+Yes. (RandomForestRegressor)
+
+ML Algorithm Classification Hierarchy
+Plain Text
+Artificial Intelligence (AI)
+│
+└── Machine Learning (ML)
+│
+├── Supervised Learning
+│ ├── Linear Regression
+│ ├── Logistic Regression
+│ ├── Decision Tree
+│ ├── Random Forest
+│ ├── SVM
+│ └── XGBoost
+│
+└── Unsupervised Learning
+├── K-Means
+├── PCA
+└── DBSCAN
+
+Key Point:
+
+Decision Tree = Single tree-based ML algorithm.
+Random Forest = Collection of many Decision Trees (Ensemble Learning).
+Both are part of Supervised Machine Learning and are commonly used for Classification and Regression problems.
+
+
+==================
+Both Decision Tree and Random Forest are Supervised Machine Learning Classification and Regression Algorithms.
+
+1. Decision Tree
+
+A Decision Tree makes decisions by asking a series of questions.
+
+Example: Student Pass/Fail
+
+Dataset:
+
+Hours	Result
+1	Fail (0)
+2	Fail (0)
+3	Fail (0)
+4	Pass (1)
+5	Pass (1)
+6	Pass (1)
+Decision Tree Logic
+
+          Hours > 3.5 ?
+             /     \
+           No       Yes
+           |         |
+         Fail      Pass
+
+Advantages
+Easy to understand
+Easy to visualize
+Works for Classification & Regression
+Minimal preprocessing
+Disadvantages
+Overfitting
+Less accurate on large datasets
+
+
+===========
+
+Decision Tree Using Python + Pandas
+
+
+import pandas as pd
+from sklearn.tree import DecisionTreeClassifier
+
+# Dataset
+df = pd.DataFrame({
+    "Hours":[1,2,3,4,5,6],
+    "Result":[0,0,0,1,1,1]
+})
+
+# Feature
+X = df[["Hours"]]
+
+# Target
+y = df["Result"]
+
+# Create Model
+model = DecisionTreeClassifier()
+
+# Train Model
+model.fit(X,y)
+
+# Prediction
+result = model.predict([[3.5]])
+
+print(result)
+
+
+-----------
+
+
+Output
+Plain Text
+[0]
+
+Depending on the tree split, 3.5 may predict Fail.
+
+
+===============
+
+Decision Tree Using PySpark
+
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.classification import DecisionTreeClassifier
+
+# Spark Session
+spark = SparkSession.builder \
+    .appName("DecisionTree") \
+    .getOrCreate()
+
+# Dataset
+data = [
+    (1.0,0),
+    (2.0,0),
+    (3.0,0),
+    (4.0,1),
+    (5.0,1),
+    (6.0,1)
+]
+
+df = spark.createDataFrame(
+    data,
+    ["hours","label"]
+)
+
+# Convert to features vector
+assembler = VectorAssembler(
+    inputCols=["hours"],
+    outputCol="features"
+)
+
+final_df = assembler.transform(df)
+
+# Create Model
+dt = DecisionTreeClassifier()
+
+# Train
+model = dt.fit(final_df)
+
+# Prediction Data
+test = spark.createDataFrame(
+    [(5.0,)],
+    ["hours"]
+)
+
+test_final = assembler.transform(test)
+
+prediction = model.transform(test_final)
+
+prediction.select(
+    "hours",
+    "prediction"
+).show()
+
+
+=============
+
+Output
+Plain Text
++-----+----------+
+|hours|prediction|
++-----+----------+
+|5.0 |1.0 |
++-----+----------+
+
+
+=================
+
+
+2. Random Forest
+
+Random Forest is a collection of multiple Decision Trees.
+
+
+Tree 1 → Pass
+Tree 2 → Pass
+Tree 3 → Fail
+Tree 4 → Pass
+Tree 5 → Pass
+
+Majority Vote = PASS
+
+
+Because multiple trees are used:
+
+✅ More Accurate
+ ✅ Reduces Overfitting
+ ✅ Better Performance
+
+==================
+
+
+Real World Example
+Loan Approval
+
+Inputs:
+
+Plain Text
+Age
+Salary
+Experience
+Credit Score
+
+=========
+
+
+Decision Trees:
+
+Plain Text
+Tree 1 -> Approve
+Tree 2 -> Approve
+Tree 3 -> Reject
+Tree 4 -> Approve
+Tree 5 -> Approve
+
+Final Result:
+
+Plain Text
+Approve
+
+====================
+
+
+Random Forest Using Python + Pandas
+
+
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+
+# Dataset
+df = pd.DataFrame({
+    "Hours":[1,2,3,4,5,6],
+    "Result":[0,0,0,1,1,1]
+})
+
+# Feature
+X = df[["Hours"]]
+
+# Target
+y = df["Result"]
+
+# Create Model
+model = RandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+# Train
+model.fit(X,y)
+
+# Predict
+prediction = model.predict([[5]])
+
+print(prediction)
+
+
+
+===============
+
+op
+Output
+Plain Text
+[1]
+
+Meaning:
+
+Plain Text
+PASS
+
+
+====================
+
+
+Random Forest Using PySpark
+Python
+
+from pyspark.ml.classification import RandomForestClassifier
+from pyspark.ml.feature import VectorAssembler
+from pyspark.sql import SparkSession
+
+spark = SparkSession.builder \
+    .appName("RandomForest") \
+    .getOrCreate()
+
+# Dataset
+data = [
+    (1.0,0),
+    (2.0,0),
+    (3.0,0),
+    (4.0,1),
+    (5.0,1),
+    (6.0,1)
+]
+
+df = spark.createDataFrame(
+    data,
+    ["hours","label"]
+)
+
+assembler = VectorAssembler(
+    inputCols=["hours"],
+    outputCol="features"
+)
+
+final_df = assembler.transform(df)
+
+# Random Forest Model
+rf = RandomForestClassifier(
+        numTrees=10,
+        labelCol="label",
+        featuresCol="features"
+)
+
+model = rf.fit(final_df)
+
+# Test Data
+test = spark.createDataFrame(
+    [(5.0,)],
+    ["hours"]
+)
+
+test_df = assembler.transform(test)
+
+prediction = model.transform(test_df)
+
+prediction.select(
+    "hours",
+    "prediction",
+    "probability"
+).show(truncate=False)
+
+
+==========
+
+Output
+Plain Text
++-----+----------+-----------+
+|hours|prediction|probability|
++-----+----------+-----------+
+|5.0 |1.0 |[0.1,0.9] |
++-----+----------+-----------+
+
+Meaning:
+
+Plain Text
+Fail Probability = 10%
+Pass Probability = 90%
+ 
+Prediction = PASS
+
+
+
+
+
+
+================
+
+
+Difference Between Decision Tree & Random Forest
+Feature	Decision Tree	Random Forest
+Number of Trees	1	Multiple
+Accuracy	Medium	High
+Overfitting	High	Low
+Speed	Faster	Slightly Slower
+Complexity	Simple	Complex
+Real-world Usage	Less	More
+Production Use	Rarely Alone	Very Comm
+
+
+==========
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
