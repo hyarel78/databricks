@@ -1,0 +1,492 @@
+===========
+
+Q1. What is Model Evaluation?
+
+Model Evaluation is the process of measuring how well a trained model performs on unseen data.
+
+Q2. What is Accuracy?
+
+Percentage of correct predictions made by the model.
+
+Q3. What is Precision?
+
+Out of all predicted positives, how many are actually positive.
+
+Q4. What is Recall?
+
+Out of all actual positives, how many are identified correctly.
+
+Q5. What is F1 Score?
+
+Harmonic mean of Precision and Recall.
+
+Q6. What is AUC-ROC?
+
+Measures the model's ability to distinguish between classes.
+
+Q7. What metrics are used for Regression?
+
+MAE, MSE, RMSE, and R² Score.
+
+Simple Memory Trick
+
+========
+Model Evaluation & Metrics
+
+After training a Machine Learning model (Logistic Regression, Decision Tree, Random Forest, etc.), we need to check:
+
+✅ How accurate is the model?
+ ✅ Is it making correct predictions?
+ ✅ Is it overfitting or underfitting?
+ ✅ Which model performs better?
+
+This process is called Model Evaluation.
+
+
+============
+
+Example Dataset
+
+Student Pass/Fail Prediction
+
+
+Actual	Predicted
+Pass	Pass
+Pass	Pass
+Pass	Fail
+Fail	Pass
+Fail	Fail
+Fail	Fail
+
+
+=============
+
+
+
+1. Accuracy
+
+Accuracy = Correct Predictions / Total Predictions
+
+Formula:
+
+Accuracy =
+(TP + TN)
+------------------
+(TP + TN + FP + FN)
+
+
+============
+
+
+from sklearn.metrics import accuracy_score
+
+actual = [1,1,1,0,0,0]
+predicted = [1,1,0,1,0,0]
+
+accuracy = accuracy_score(actual,predicted)
+
+print("Accuracy:",accuracy)
+
+
+====
+
+
+Output:
+
+Plain Text
+Accuracy: 0.6667
+ 
+
+Meaning:
+
+Plain Text
+66.67% predictions are correct
+
+===============
+
+
+
+2. Confusion Matrix
+
+Most important evaluation metric.
+
+Plain Text
+Predicted
+Yes No
+ 
+Actual Yes TP FN
+ 
+Actual No FP TN
+Meaning
+Value	Meaning
+TP	True Positive
+TN	True Negative
+FP	False Positive
+FN	False Negative
+
+
+==============
+
+
+from sklearn.metrics import confusion_matrix
+
+actual = [1,1,1,0,0,0]
+predicted = [1,1,0,1,0,0]
+
+cm = confusion_matrix(actual,predicted)
+
+print(cm)
+
+
+=======
+
+Output:
+
+Plain Text
+[[2 1]
+[1 2]]
+
+Meaning:
+
+Plain Text
+TN = 2
+FP = 1
+FN = 1
+TP = 2
+
+============
+
+3. Precision
+
+Question:
+
+Plain Text
+Out of all predicted POSITIVE,
+how many were actually positive?
+ 
+
+Formula:
+
+Plain Text
+Precision =
+TP
+--------
+TP + FP
+
+
+============
+
+
+from sklearn.metrics import precision_score
+
+precision = precision_score(
+    actual,
+    predicted
+)
+
+print(precision)
+
+
+==============
+
+Output:
+
+Plain Text
+0.6667
+
+==============
+
+
+4. Recall
+
+Question:
+
+
+Out of all ACTUAL POSITIVE,
+how many were detected?
+ 
+
+Formula:
+
+
+Recall =
+TP
+--------
+TP + FN
+
+=========
+
+from sklearn.metrics import recall_score
+
+recall = recall_score(
+    actual,
+    predicted
+)
+
+print(recall)
+
+
+=========
+op
+0.6667
+=======
+
+
+5. F1 Score
+
+Combination of:
+
+Plain Text
+Precision + Recall
+
+F1 =
+2 * Precision * Recall
+-----------------------
+Precision + Recall
+
+
+======
+
+
+from sklearn.metrics import f1_score
+
+f1 = f1_score(
+    actual,
+    predicted
+)
+
+print(f1)
+
+
+==========
+
+op
+0.6667
+
+============
+
+
+Complete Classification Report
+
+
+
+from sklearn.metrics import classification_report
+
+print(
+    classification_report(
+        actual,
+        predicted
+    )
+)
+
+
+=======
+
+op
+
+              precision recall f1-score
+
+0             0.67      0.67   0.67
+1             0.67      0.67   0.67
+
+accuracy                       0.67
+
+=========
+
+
+PySpark Example
+Logistic Regression
+
+
+from pyspark.sql import SparkSession
+from pyspark.ml.feature import VectorAssembler
+from pyspark.ml.classification import LogisticRegression
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+
+spark = SparkSession.builder \
+    .appName("Evaluation") \
+    .getOrCreate()
+
+data = [
+    (1.0,0),
+    (2.0,0),
+    (3.0,0),
+    (4.0,1),
+    (5.0,1),
+    (6.0,1)
+]
+
+df = spark.createDataFrame(
+    data,
+    ["hours","label"]
+)
+
+assembler = VectorAssembler(
+    inputCols=["hours"],
+    outputCol="features"
+)
+
+final_df = assembler.transform(df)
+
+train,test = final_df.randomSplit(
+    [0.8,0.2],
+    seed=42
+)
+
+lr = LogisticRegression()
+
+model = lr.fit(train)
+
+predictions = model.transform(test)
+
+predictions.select(
+    "hours",
+    "label",
+    "prediction"
+).show()
+
+==========
+
+
+op
+
++-----+-----+----------+
+|hours|label|prediction|
++-----+-----+----------+
+|5.0  |1    |1.0       |
++-----+-----+----------+
+
+========
+
+
+Evaluate Using AUC
+
+AUC = Area Under ROC Curve
+
+
+from pyspark.ml.evaluation import BinaryClassificationEvaluator
+
+evaluator = BinaryClassificationEvaluator(
+    labelCol="label"
+)
+
+auc = evaluator.evaluate(
+    predictions
+)
+
+print("AUC:",auc)
+
+
+
+=============
+
+
+Output:
+
+Plain Text
+AUC: 1.0
+
+
+==========
+
+
+Evaluate Using Accuracy
+
+
+from pyspark.ml.evaluation import MulticlassClassificationEvaluator
+
+accuracy = MulticlassClassificationEvaluator(
+    labelCol="label",
+    predictionCol="prediction",
+    metricName="accuracy"
+)
+
+score = accuracy.evaluate(
+    predictions
+)
+
+print(score)
+
+
+=======
+
+
+1.0
+
+
+=====
+
+Regression Metrics
+
+Used for:
+
+House Price Prediction
+Salary Prediction
+Stock Price Prediction
+MAE (Mean Absolute Error)
+
+Formula:
+
+Plain Text
+MAE =
+Σ|Actual - Predicted|
+-------------------
+
+
+from sklearn.metrics import mean_absolute_error
+
+actual = [100,120,140]
+predicted=[110,130,135]
+
+mae = mean_absolute_error(
+        actual,
+        predicted
+)
+
+print(mae)
+
+
+=========
+
+
+MSE (Mean Squared Error)
+
+
+from sklearn.metrics import mean_squared_error
+
+mse = mean_squared_error(
+        actual,
+        predicted
+)
+
+print(mse)
+
+
+==============
+op
+75.0
+=========
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
