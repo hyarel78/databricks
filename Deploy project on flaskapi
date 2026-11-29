@@ -1,0 +1,346 @@
+ML PROJECT DEPLOYMENT ROADMAP - ENGINEERING COLLEGE ADMISSION PREDICTION
+====================================================================
+
+PROJECT FLOW
+============
+students.csv
+    |
+    V
+Data Preprocessing
+    |
+    V
+Feature Engineering
+    |
+    V
+Logistic Regression Model
+    |
+    V
+admission_model.pkl
+    |
+    V
+Flask API
+    |
+    V
+HTML Web Page
+    |
+    V
+Docker
+    |
+    V
+Render / Azure Deployment
+
+STEP 1 - INSTALL REQUIRED PACKAGES
+==================================
+
+pip3 install numpy
+pip3 install pandas
+pip3 install scikit-learn
+pip3 install flask
+pip3 install pickle-mixin
+pip3 install gunicorn
+
+STEP 2 - CREATE DATASET FILE
+============================
+
+FILE NAME:
+students.csv
+
+StudentID,Marks,Attendance,EntranceScore,InterviewScore,Selected
+1,85,90,88,80,1
+2,45,60,50,45,0
+3,75,85,70,75,1
+4,40,50,45,40,0
+5,95,95,92,90,1
+
+STEP 3 - TRAIN MODEL
+====================
+
+FILE NAME:
+student_admission_model.py
+
+CODE:
+
+import pandas as pd
+import pickle
+from sklearn.linear_model import LogisticRegression
+
+# Load dataset
+df = pd.read_csv('students.csv')
+
+# Feature Engineering
+df['TotalScore'] = (
+    df['Marks'] +
+    df['EntranceScore'] +
+    df['InterviewScore']
+)
+
+# Feature Selection
+X = df[[
+    'Marks',
+    'Attendance',
+    'EntranceScore',
+    'InterviewScore',
+    'TotalScore'
+]]
+
+y = df['Selected']
+
+# Train Model
+model = LogisticRegression()
+model.fit(X, y)
+
+# Save Model
+pickle.dump(model, open('admission_model.pkl', 'wb'))
+
+print('Model Saved Successfully')
+
+RUN:
+python3 student_admission_model.py
+
+OUTPUT:
+Model Saved Successfully
+
+NEW FILE CREATED:
+admission_model.pkl
+
+STEP 4 - CREATE FLASK API
+=========================
+
+FILE NAME:
+app.py
+
+CODE:
+
+from flask import Flask, request, jsonify
+import pickle
+
+app = Flask(__name__)
+
+model = pickle.load(
+    open('admission_model.pkl', 'rb')
+)
+
+@app.route('/')
+def home():
+    return 'Admission Prediction API Running'
+
+@app.route('/predict', methods=['POST'])
+def predict():
+
+    data = request.json
+
+    marks = data['marks']
+    attendance = data['attendance']
+    entrance = data['entrance']
+    interview = data['interview']
+
+    total = marks + entrance + interview
+
+    result = model.predict([[ 
+        marks,
+        attendance,
+        entrance,
+        interview,
+        total
+    ]])[0]
+
+    if result == 1:
+        status = 'Selected'
+    else:
+        status = 'Rejected'
+
+    return jsonify({
+        'result': status
+    })
+
+if __name__ == '__main__':
+    app.run(debug=True)
+
+STEP 5 - RUN FLASK APPLICATION
+==============================
+
+COMMAND:
+python3 app.py
+
+OUTPUT:
+Running on http://127.0.0.1:5000
+
+STEP 6 - TEST API USING BROWSER
+===============================
+
+URL:
+http://127.0.0.1:5000
+
+OUTPUT:
+Admission Prediction API Running
+
+STEP 7 - TEST API USING CURL
+============================
+
+curl -X POST http://127.0.0.1:5000/predict -H 'Content-Type: application/json' -d '{
+"marks":85,
+"attendance":90,
+"entrance":88,
+"interview":80
+}'
+
+OUTPUT:
+{
+  "result":"Selected"
+}
+
+STEP 8 - CREATE WEB PAGE
+========================
+
+FOLDER:
+templates
+
+FILE NAME:
+templates/index.html
+
+CODE:
+
+<html>
+<head>
+<title>Admission Predictor</title>
+</head>
+<body>
+<h1>Engineering Admission Predictor</h1>
+<form>
+Marks <input type='text'><br><br>
+Attendance <input type='text'><br><br>
+Entrance Score <input type='text'><br><br>
+Interview Score <input type='text'><br><br>
+<button>Predict</button>
+</form>
+</body>
+</html>
+
+STEP 9 - CREATE REQUIREMENTS FILE
+=================================
+
+FILE NAME:
+requirements.txt
+
+flask
+numpy
+pandas
+scikit-learn
+gunicorn
+
+STEP 10 - PUSH TO GITHUB
+========================
+
+git init
+git add .
+git commit -m "Admission Prediction Project"
+git branch -M main
+git remote add origin YOUR_GITHUB_URL
+git push -u origin main
+
+STEP 11 - DEPLOY TO RENDER
+==========================
+
+Required Files:
+1. app.py
+2. admission_model.pkl
+3. requirements.txt
+
+Steps:
+1. Push code to GitHub
+2. Login to Render
+3. New Web Service
+4. Connect GitHub Repository
+5. Select Branch main
+6. Build Command:
+   pip install -r requirements.txt
+7. Start Command:
+   gunicorn app:app
+8. Deploy
+
+OUTPUT:
+https://your-project.onrender.com
+
+STEP 12 - DOCKER DEPLOYMENT
+===========================
+
+FILE NAME:
+Dockerfile
+
+FROM python:3.12
+
+WORKDIR /app
+
+COPY . .
+
+RUN pip install -r requirements.txt
+
+CMD ["python","app.py"]
+
+BUILD:
+
+docker build -t admission .
+
+RUN:
+
+docker run -p 5000:5000 admission
+
+STEP 13 - PROJECT STRUCTURE
+===========================
+
+project/
+|
+|-- students.csv
+|-- student_admission_model.py
+|-- admission_model.pkl
+|-- app.py
+|-- requirements.txt
+|-- Dockerfile
+|
+|-- templates/
+    |-- index.html
+
+STEP 14 - INTERVIEW QUESTIONS
+=============================
+
+Q. Why Logistic Regression?
+A. Binary Classification (Selected / Not Selected).
+
+Q. Why Flask?
+A. To expose ML model as REST API.
+
+Q. Why pickle?
+A. To save trained model.
+
+Q. Why Docker?
+A. To run application consistently across environments.
+
+Q. Why Render?
+A. Easy cloud deployment platform.
+
+COMPLETE INDUSTRY FLOW
+======================
+
+CSV File
+   |
+Pandas
+   |
+Preprocessing
+   |
+Feature Engineering
+   |
+Logistic Regression
+   |
+Model.pkl
+   |
+Flask API
+   |
+HTML UI
+   |
+Docker
+   |
+GitHub
+   |
+Render / Azure / AWS
+   |
+Production Application
